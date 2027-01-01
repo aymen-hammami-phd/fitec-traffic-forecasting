@@ -1,6 +1,0 @@
-# Versions exercised in the V4 Python 3.13.5 environment (not a cross-platform lock).
-numpy==2.3.5
-scipy==1.17.0
-scikit-learn==1.8.0
-joblib==1.5.3
-threadpoolctl==3.6.0

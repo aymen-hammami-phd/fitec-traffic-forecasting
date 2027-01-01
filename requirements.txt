@@ -1,2 +1,0 @@
--r requirements-models-tested.txt
-pandas==2.2.3
