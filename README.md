@@ -13,6 +13,30 @@ Présentation · Résultats · Architecture · Reproductibilité
 
 ---
 
+## Paris Traffic Intelligence · Démo interactive
+
+**À quelle heure le quai du Louvre était-il le moins occupé ?** Choisissez votre heure de passage et deux créneaux voisins. Comparez les mesures des lundis 21 et 28 décembre 2026, puis explorez chaque journée séparément.
+
+[**Télécharger la démo HTML**](https://github.com/aymen-hammami-phd/fitec-traffic-forecasting/raw/refs/heads/main/docs/index.html?download=1) · [Voir le fichier sur GitHub](docs/index.html)
+
+Ouvrez `index.html` dans un navigateur. La démo fonctionne hors ligne, sans installation. Elle présente des observations historiques de Paris Data, sans prévision en direct.
+
+<details>
+<summary>Aperçu des mesures de 16 h à 19 h</summary>
+
+| Taux d’occupation du capteur | 16 h – 17 h | 17 h – 18 h | 18 h – 19 h |
+|---|---:|---:|---:|
+| Lundi 21 décembre | 33,8 % | 11,7 % | 11,8 % |
+| Lundi 28 décembre | 11,8 % | 11,8 % | 26,3 % |
+
+Le 21 décembre, le capteur était moins occupé à 18 h qu’à 16 h. Le 28, c’était l’inverse. Deux lundis ne suffisent pas à recommander une heure de passage pour les semaines suivantes.
+
+[Comptages routiers permanents de la Ville de Paris](https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents/information/) · Tronçon 1 · Heure de Paris · Licence ODbL
+
+</details>
+
+---
+
 ## 🎯 Présentation
 
 Comment exploiter les données de circulation d'une grande métropole pour anticiper les conditions de trafic ?

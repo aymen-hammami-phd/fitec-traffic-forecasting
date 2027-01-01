@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Comparez les taux d’occupation horaires du quai du Louvre à Paris sur deux lundis de décembre 2026. Démonstration interactive du projet FITEC.">
+<title>Quai du Louvre · Paris Traffic Intelligence · FITEC</title>
+<style>
+:root{--ink:#112f36;--text:#344e54;--muted:#52676a;--paper:#f5f6ef;--surface:#fff;--line:#d3dcd6;--green:#00694e;--lime:#cafd91;--amber:#ffdc94;--medium:#88b9b1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1973d6;outline-offset:3px}
+header,footer,main{max-width:1016px;margin:auto;width:calc(100% - 64px)}
+header,.brand,.status,.switch,.headline,.closeup,.legend,.note,.meta,footer{display:flex;align-items:center}
+header,footer,.headline,.closeup,.legend{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:750;letter-spacing:-.4px;gap:11px;font-size:18px}
+.mark{width:34px;height:34px;flex-shrink:0}
+.status{color:var(--muted);font-size:13px;font-weight:600;gap:7px}
+.status:before{content:'';width:8px;height:8px;border:1.5px solid var(--muted);border-radius:100%}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4.2vw,52px);line-height:1.05;letter-spacing:-.053em;font-weight:720}
+h2{font-size:21px;letter-spacing:-.54px;line-height:1.22}
+.headline{margin:34px 0 23px;gap:20px;align-items:flex-end}
+.switch{background:#e5ebe3;border-radius:12px;padding:4px;flex-shrink:0;gap:3px}
+.switch button{border-radius:9px;padding:12px 15px;font-size:14px;font-weight:650;line-height:1.15;min-height:44px}
+.switch [aria-pressed=true]{background:var(--ink);color:#fff}
+.loc{display:flex;align-items:center;gap:11px}
+.loc svg{flex-shrink:0}
+.loc b{font-size:19px;letter-spacing:-.42px;display:block;line-height:1.3}
+.loc small,.muted{color:var(--muted);font-size:14px}
+.form{display:grid;grid-template-columns:1.48fr .72fr 1.12fr;gap:19px;align-items:center;margin-bottom:20px;border:1px solid var(--line);border-radius:18px;padding:19px 24px;background:white}
+label{display:block;color:var(--muted);font-size:13px;font-weight:600}
+select{appearance:none;display:block;width:100%;margin-top:5px;border:1px solid #c9d5d0;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) calc(100% - 18px) 52% / 6px 6px no-repeat,linear-gradient(135deg,var(--ink) 50%,transparent 50%) calc(100% - 12px) 52% / 6px 6px no-repeat,#fafbf8;font-size:16px;padding:12px 28px 12px 12px;border-radius:9px;font-weight:600;color:var(--ink)}
+select:hover{border-color:var(--green)}
+.sheet{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.grid{display:grid;grid-template-columns:.94fr 1.06fr;min-height:297px}
+.answer{color:#fbfff9;background:var(--ink);padding:29px 31px;position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;isolation:isolate;overflow:hidden}
+.answer:before,.answer:after{content:'';position:absolute;z-index:-1;right:-89px;top:-138px;width:210px;height:255px;border:1px solid #316167;border-radius:50%;transform:rotate(34deg)}
+.answer:after{top:-137px;right:-77px}
+#badge{display:inline-flex;align-items:center;gap:7px;background:var(--lime);font-weight:720;font-size:12px;color:#143d33;padding:5px 10px 5px 10px;border-radius:5px;margin-bottom:20px}
+[data-empty=true] #badge{background:var(--amber);color:#433015}
+.title{font-size:clamp(33px,4vw,47px);letter-spacing:-.048em;line-height:1.08;font-weight:720}
+.title.short{font-size:clamp(29px,3vw,36px);max-width:360px}
+#claim{font-size:18px;color:var(--lime);font-weight:650;letter-spacing:-.15px;margin-top:8px}
+[data-empty=true] #claim{color:var(--amber)}
+#why{font-size:16px;line-height:1.48;color:#e3efee;margin:15px 0 0;max-width:39ch}
+.comparison{padding:28px 30px}
+#chartsub{margin-top:5px;font-size:14px;color:var(--muted)}
+.row{margin-top:19px}
+.row.best{color:var(--green)}
+.legend{font-size:16px;gap:10px;margin-bottom:7px}
+.legend strong{font-weight:690}
+.legend em{font-size:12px;background:#edf0ed;color:#3b5a5d;font-weight:650;font-style:normal;padding:3px 6px;border-radius:5px;line-height:1}
+.best .legend em{background:#ddf7da;color:var(--green)}
+.legend .left{display:flex;align-items:center;gap:10px}
+.track{height:10px;background:#e8eeed;border-radius:3px}
+.bar{height:100%;background:#82ada9;border-radius:3px}
+.best .bar{background:var(--green)}
+.ref .bar{background:#345963}
+.meta{border-top:1px solid var(--line);padding:15px 26px;background:#fcfdfb;gap:11px;color:var(--text);font-size:14px}
+.meta svg{flex-shrink:0}
+.details{margin-top:15px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{font-size:16px;font-weight:650;letter-spacing:-.24px;list-style:none;padding:17px 4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:23px;line-height:1;font-weight:450}
+details[open] summary:after{content:'−'}
+.detailsBody{padding:0 4px 19px;font-size:15px;color:var(--text);line-height:1.55}
+.detailsBody p+p{margin-top:9px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:8px 10px 8px 3px;border-bottom:1px solid #e0e6e1}
+th{font-size:13px}
+th:first-child,td:first-child{text-align:left}
+th span{display:block}
+tr.excluded td{color:#874514;background:#fff2dc}td.winner{color:var(--green);font-weight:720}
+tr:last-child td{border-bottom:none}
+#tableNote{margin-top:10px;color:var(--muted);font-size:14px}
+footer{padding:22px 0 35px;align-items:baseline;color:var(--muted);font-size:13px;gap:12px;flex-wrap:wrap}
+footer a{text-decoration-thickness:1px}
+footer b{font-weight:650}
+@media(min-width:781px) and (max-width:1010px){.headline{align-items:flex-start;flex-direction:column}.form{grid-template-columns:1.3fr .63fr 1fr}.form{padding:16px;gap:10px}.loc b{font-size:17px}.loc small{font-size:13px}.comparison{padding:22px}.answer{padding:25px}select{font-size:15px;padding-left:9px}.legend{font-size:15px}}
+@media(max-width:780px){
+header,main,footer{width:calc(100% - 32px);max-width:580px}
+header{height:59px}.mark{width:28px;height:28px}.brand{font-size:16px;gap:8px}.status{font-size:12px}.status:before{display:none}
+h1{font-size:clamp(27px,7.8vw,40px)}
+.headline{margin:21px 0 13px;display:block}
+.switch{margin-top:17px;width:100%}.switch button{flex:1;padding:9px 5px}
+.form{grid-template-columns:.7fr 1.4fr;padding:15px;gap:12px;margin-bottom:12px;border-radius:14px}
+.loc{grid-column:span 2;gap:10px}.loc b{font-size:17px}.loc small{font-size:13px}
+select{padding:10px 21px 10px 8px;min-height:44px;font-size:16px;background-position:calc(100% - 13px) 52%,calc(100% - 7px) 52%}
+label{font-size:12px}
+.sheet{border-radius:16px}.grid{display:block}.answer,.comparison{padding:21px}
+#badge{margin-bottom:15px}.title{font-size:39px}.title.short{font-size:30px}
+#claim{font-size:17px;margin-top:5px}#why{font-size:15px;margin-top:10px}
+#chartsub{font-size:13px}.legend{font-size:15px}.row{margin-top:16px}.track{height:9px}
+.meta{padding:13px 17px;align-items:flex-start;font-size:13px}
+h2{font-size:19px}.detailsBody,summary{font-size:14px}.details{margin-top:14px}
+table{font-size:13px}th,td{font-size:13px;padding:7px 3px 7px 0}th{font-size:12px}
+footer{gap:7px;padding-top:16px;font-size:12px}
+}
+@media(max-width:365px){.brand{font-size:14px}.status{font-size:11px}.form{display:flex;flex-direction:column;align-items:stretch}.headline{margin-top:18px}.switch button{font-size:13px}.legend .left{gap:6px}.legend{font-size:14px}.answer,.comparison{padding:16px}.title{font-size:35px}}
+@media print{body{background:white}.grid{display:grid}.answer{background:white;color:var(--ink)}#claim,#why,[data-empty=true] #claim{color:var(--ink)}.switch button[aria-pressed=false],.answer:after,.answer:before{display:none}.sheet,.form,.details{break-inside:avoid}header,footer,main{width:100%}*{print-color-adjust:exact}}
+label,select,.loc,.grid>*{min-width:0}
+.best .bar{background:var(--green)}
+.status{white-space:nowrap}
+#slot{overflow-wrap:anywhere}
+#tableNote{max-width:76ch}
+@media(min-width:781px) and (max-width:1010px){.form{grid-template-columns:1.2fr .65fr 1.1fr}}
+@media(max-width:365px){.brand{font-size:13px}.status{white-space:normal;text-align:right}#readings{font-size:12px}th,td{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#112f36"/><g stroke="#cafd91" fill="none" stroke-width="2.6"><path d="M9 29V17Q9 12 14 12H27M16 29V22Q16 19 20 19H28"/><circle fill="#cafd91" cx="26" cy="12" r="2.2"/></g></svg>Paris Traffic Intelligence</div>
+<span class="status">Démo · Déc. 2026</span>
+</header>
+<main>
+<div class="headline">
+<h1>À quelle heure passer ?</h1>
+<div role="group" aria-label="Lundis de décembre 2026" class="switch">
+<button id="all" aria-pressed="true" type="button">Comparer</button>
+<button id="d21" aria-pressed="false" type="button">21 déc.</button>
+<button id="d28" aria-pressed="false" type="button">28 déc.</button>
+</div>
+</div>
+<div class="form">
+<div class="loc">
+<svg aria-hidden="true" width="21" height="40" viewBox="0 0 22 42"><g stroke="#00694e" stroke-width="2.3" fill="white"><path d="M11 5v32"/><circle cx="11" cy="6" r="4.3"/><circle cx="11" cy="36" r="4.3" fill="#00694e"/></g></svg>
+<div><b>Quai du Louvre · Paris</b><small>Pont du Carrousel → Musée du Louvre</small></div>
+</div>
+<label>Heure prévue<select id="hour" aria-label="Heure de passage initialement prévue"></select></label>
+<label>Décalage possible<select id="flex"><option value="early">Jusqu’à 2 h avant</option><option value="both">± 1 heure</option><option value="late">Jusqu’à 2 h après</option></select></label>
+</div>
+<noscript>Ouvrez cette démo dans un navigateur avec JavaScript activé. Elle fonctionne sans connexion.</noscript>
+<section class="sheet" aria-label="Résultat et comparaison">
+<div class="grid">
+<div class="answer" aria-live="polite" aria-atomic="true">
+<span id="badge">Archives · Décembre 2026</span>
+<div class="title" id="slot"></div>
+<p id="claim"></p><p id="why"></p>
+</div>
+<div class="comparison">
+<h2>Les trois créneaux</h2>
+<p id="chartsub"></p>
+<div id="bars"></div>
+</div>
+</div>
+<div class="meta"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="#52676a" stroke-width="1.5"/><path d="M10 8v6" stroke="#52676a" stroke-width="1.8"/><circle cx="10" cy="5.6" r="1" fill="#52676a"/></svg><p id="context"></p></div>
+</section>
+<div class="details">
+<details id="history" open><summary id="historyTitle">Voir le détail des lundis</summary>
+<div class="detailsBody"><table id="readings" aria-label="Occupation par date et par tranche horaire"></table><p id="tableNote"></p></div>
+</details>
+<details><summary>Comment lire le résultat ?</summary>
+<div class="detailsBody">
+<p>Le capteur mesure la part de l’heure pendant laquelle un véhicule se trouve sur la boucle de comptage. Un taux de 25 % correspond à quinze minutes de présence cumulée. La durée d’un trajet dépend aussi d’autres facteurs.</p>
+<p>Choisissez une heure de passage et votre marge de décalage. Les boutons du haut permettent de comparer les deux lundis ou d’examiner chaque journée séparément. Le créneau en vert présente le taux le plus faible des trois, à un dixième de point près.</p>
+<p>Pour comparer les deux lundis, on prend la médiane des taux de chaque créneau sur les mêmes journées complètes. Avec deux valeurs, c’est leur moyenne. Une date est écartée si l’une des trois mesures manque. Un tiret indique une valeur indisponible.</p>
+</div></details>
+<details><summary>Source et limites</summary>
+<div class="detailsBody">
+<p>Ville de Paris · <a href="https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents/information/" target="_blank" rel="noopener noreferrer">Comptages routiers permanents</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Licence ODbL</a>. Extrait du <a href="https://opendata.paris.fr/explore/dataset/referentiel-comptages-routiers/information/" target="_blank" rel="noopener noreferrer">tronçon nº 1</a>, quai du Louvre, les 21 et 28 décembre 2026. L’heure de fin fournie par la source est convertie en intervalle horaire à Paris.</p>
+<p>Cette démonstration de Paris Traffic Intelligence illustre le projet FITEC à partir d’archives. Deux lundis ne suffisent pas à établir une habitude. Les taux décrivent les dates affichées. Il n’y a ni prévision du modèle ni mesure en direct.</p>
+</div></details>
+</div>
+</main>
+<footer><span><b>Aymen Hammami</b> · Paris Traffic Intelligence</span><a href="https://github.com/aymen-hammami-phd/fitec-traffic-forecasting" target="_blank" rel="noopener noreferrer">Projet scientifique FITEC ↗</a></footer>
+<script>
+'use strict';
+// Occupation horaire en pourcentage, de 0 h à 23 h (heure de Paris).
+// Chaque case correspond au début du créneau. null signifie mesure indisponible.
+const observations = [
+  {"day": 21, "values": [5.01278, 4.05889, 2.62667, 1.71333, 1.53889, 2.79389, 4.43389, 8.80222, 9.95, 8.66055, null, 10.555, 11.00056, 10.42889, 11.16723, 9.88222, 33.78056, 11.665, 11.78, 9.97222, 9.66611, 7.29445, 6.62056, 6.39333]},
+  {"day": 28, "values": [6.64889, 4.99667, 3.23278, 1.75944, 1.50722, 2.49056, 4.28611, 5.60889, 7.69389, 8.87056, 10.72667, 18.10389, 11.65056, 10.19278, 11.49722, 16.30889, 11.79056, 11.78833, 26.30667, 16.11389, 10.57778, 9.06056, 7.98389, 7.09]}
+];
+const $ = id => document.getElementById(id);
+const periods = {all: [0, 1], d21: [0], d28: [1]};
+let period = 'all';
+const fmt = new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const valid = n => Number.isFinite(n) && n >= 0 && n <= 100;
+const percent = n => valid(n) ? fmt.format(n) + ' %' : '—';
+const interval = h => h + ' h – ' + (h + 1) + ' h';
+
+for (let h=6; h<=21; h++) $('hour').add(new Option(h+' h', h, h===18, h===18));
+
+function compare(rows, hours) {
+  const full = rows.filter(row => hours.every(h => valid(row.values[h])));
+  const rates = hours.map(h => {
+    if (!full.length) return null;
+    // Sur une ou deux observations, moyenne et médiane coïncident.
+    const mean = full.reduce((sum,row) => sum + row.values[h], 0) / full.length;
+    return Math.round((mean + 1e-10) * 10) / 10;
+  });
+  const min = full.length ? Math.min(...rates) : null;
+  const lowest = hours.filter((_, i) => min !== null && rates[i] === min);
+  return {full, rates, min, lowest};
+}
+
+function render() {
+  const ref = Number($('hour').value);
+  const start = ref - {early: 2, both: 1, late: 0}[$('flex').value];
+  const hours = [start, start+1, start+2];
+  const rows = periods[period].map(i => observations[i]);
+  const {full, rates, min, lowest} = compare(rows, hours);
+  const excluded = rows.filter(row => !full.includes(row));
+  const two = full.length === 2;
+  const tied = lowest.length > 1;
+  document.body.dataset.empty = String(!full.length);
+  for (const id of Object.keys(periods)) $(id).setAttribute('aria-pressed', String(period===id));
+  $('badge').textContent = two ? 'Les deux lundis · Décembre 2026'
+    : full.length ? 'Lundi ' + full[0].day + ' décembre 2026' : 'Mesure indisponible';
+  $('slot').classList.toggle('short', tied || !full.length);
+  $('slot').textContent = !full.length ? 'Comparaison impossible'
+    : tied ? 'Créneaux ex æquo' : interval(lowest[0]);
+  $('claim').textContent = !full.length ? 'Un relevé manque'
+    : (two ? 'Occupation médiane de ' : 'Occupation de ') + percent(min);
+  if (!full.length) {
+    $('why').textContent = 'Une mesure manque dans cette plage. Modifiez l’heure ou consultez le 28 décembre pour comparer trois créneaux complets.';
+  } else if (tied) {
+    $('why').textContent = 'Les taux les plus faibles sont identiques après arrondi pour les créneaux de ' + lowest.map(h => h+' h').join(' et de ') + '.';
+  } else if (two) {
+    $('why').textContent = 'Ce créneau a la plus faible médiane des trois. Sélectionnez chaque lundi pour voir si le classement change.';
+  } else {
+    $('why').textContent = 'Ce créneau était le moins occupé des trois le ' + full[0].day + ' décembre.' + (excluded.length ? ' L’autre lundi est incomplet sur cette plage.' : '');
+  }
+
+  $('chartsub').textContent = two ? 'Occupation médiane sur les deux lundis' :
+    full.length ? 'Occupation observée sur cette journée' : 'Aucune journée complète pour ces heures';
+  const scale = Math.max(15, Math.ceil(Math.max(...rates.map(n => n ?? 0))/5)*5);
+  $('bars').innerHTML = hours.map((h,i) => {
+    const best = lowest.includes(h);
+    const tag = h===ref ? 'Prévu' : best ? 'Minimum' : '';
+    const css = best ? 'best' : h===ref ? 'ref' : '';
+    const width = 100 * (rates[i] ?? 0) / scale;
+    return '<div class="row '+css+'"><div class="legend"><div class="left"><strong>'+interval(h)+'</strong>' +
+      (tag ? '<em>'+tag+'</em>' : '')+'</div><strong>'+percent(rates[i])+'</strong></div>' +
+      '<div class="track" aria-hidden="true"><div class="bar" style="width:'+width+'%"></div></div></div>';
+  }).join('');
+
+  $('context').textContent = 'Archives des 21 et 28 décembre 2026 · Heure de Paris. Ces observations historiques ne permettent pas de prévoir le trafic à venir.';
+  $('historyTitle').textContent = period==='all' ? 'Mesures des deux lundis' : 'Mesures du ' + rows[0].day + ' décembre';
+  $('readings').innerHTML = '<thead><tr><th scope="col">2026</th>' +
+    hours.map(h => '<th scope="col">'+h+'–'+(h+1)+' h</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(row => '<tr class="'+(full.includes(row) ? 'complete' : 'excluded')+'"><td>'+row.day+' déc.'+
+      (full.includes(row) ? '' : ' *')+'</td>'+hours.map(h => '<td>'+percent(row.values[h])+'</td>').join('')+'</tr>').join('') + '</tbody>';
+  $('tableNote').textContent = excluded.length ? '* Hors calcul. ' + excluded.map(row =>
+    'Mesure manquante le '+row.day+' décembre entre '+hours.filter(h => !valid(row.values[h])).map(h => h+' h et '+(h+1)+' h').join(', ')+'.').join(' ')
+    : 'Chaque valeur indique la part de l’heure pendant laquelle un véhicule occupait le capteur.';
+}
+
+for (const id of Object.keys(periods)) $(id).onclick = () => { period = id; render(); };
+for (const id of ['hour','flex']) $(id).onchange = render;
+render();
+</script>
+</body>
+</html>
