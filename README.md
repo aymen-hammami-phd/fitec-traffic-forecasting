@@ -1,55 +1,276 @@
-# FITEC — Prévision du trafic routier à Paris
+# 🚦 Paris Traffic Forecasting
 
-*English version: [README_FITEC_V56.md](README_FITEC_V56.md)*
+**Prévision du trafic routier · Data Science & Data Engineering**
 
-**README final — Version V56, 1er janvier 2027 — Aymen Hammami**
-Statut du projet : **clôturé**. Ce package de dépôt documente une reconstruction complète d'un projet de formation de 2024 sur les comptages routiers permanents parisiens (données ouvertes Paris Data, licence ODbL), une évaluation indépendante gelée, et un pipeline de collecte de données réelles qualifié.
+Anticiper le trafic urbain à partir de données réelles, grâce à une chaîne de traitement reproductible et à des modèles d'apprentissage automatique.
 
-## Ce que le projet démontre
+[![Statut](https://img.shields.io/badge/statut-terminé-brightgreen)] [![Tests](https://img.shields.io/badge/tests-213%20réussis-brightgreen)] [![Python](https://img.shields.io/badge/python-3.13.5-blue)] [![Données](https://img.shields.io/badge/données-Paris%20Data-blue)] [![Licence](https://img.shields.io/badge/licence-ODbL-lightgrey)]
 
-- **Prévision, évaluée honnêtement.** Un modèle HistGradientBoosting entraîné uniquement sur janvier–août 2026, avec des hyperparamètres fixés sur la validation de septembre–octobre, a été évalué **une seule fois** sur un holdout de novembre 2026 gelé (jamais rouvert, jamais réexécuté) : MAE **3,0539 pp** / RMSE **5,8520 pp** contre 3,1244 / 6,5178 pour le naïf hebdomadaire et 5,7837 / 10,2303 pour la persistance, sur un support commun de 13 993 heures-arc (46,27 % de la grille théorique). Les gains sont descriptifs ; aucune significativité statistique n'est revendiquée.
-- **Reproductibilité.** La base de code RC6 réussit **186/186 tests unitaires** (CPython 3.13.5, installation hors ligne verrouillée par empreintes, vérifiée roue par roue par rapport aux empreintes officielles de PyPI — V46, revérifiée à la clôture V56 avec zéro régression). Le code de campagne réussit **27/27 tests**.
-- **Collecte réelle, deux fois plus une.** Deux campagnes complètes de collecte contre l'API Paris Data en production (vague 1 : 28 déc. 2026 ; vague 2 : 1er janv. 2027), sur 6 cellules fixes (arcs 1, 4636, 4640 × jours UTC des 21–22 déc. 2026), ont renvoyé des **réponses identiques à l'octet** (0 révision, 0 conflit). Une troisième exécution incrémentale à la clôture a reproduit à nouveau les mêmes empreintes SHA-256. La réingestion est idempotente (6/6), l'intégrité SQLite est `ok`, les projections sont conformes à 288/288, et 24/24 contrôles de visibilité confirment qu'aucune donnée n'est visible avant son horodatage témoin de publication.
-- **Objectif qualifié : collecte incrémentale quotidienne.** Le pipeline est qualifié pour un régime **incrémental quotidien**, en accord avec la cadence réelle de publication de la source (quotidienne, J-1, 13 mois glissants).
+**Auteur : Aymen Hammami**
+Docteur en mathématiques · Data Scientist
 
-## Ce que le projet ne démontre PAS — limites explicites
+Présentation · Résultats · Architecture · Reproductibilité
 
-- **Le streaming continu n'est PAS démontré.** Paris Data publie des lots quotidiens différés ; aucun flux temps réel n'existe côté source. Toute affirmation de streaming sur cette source serait fausse.
-- **Fraîcheur.** À la clôture (1er janv. 2027), l'entrée de persistance reposait sur une dernière observation vieille d'environ **236 heures**, et l'entrée hebdomadaire de 168 h était absente pour les trois arcs pilotes. Les déploiements doivent appliquer une politique d'âge maximal avec une alerte de fraîcheur ; ce garde-fou est spécifié, non implémenté dans RC6.
-- **Le débit de l'arc 1 est systématiquement nul** dans la source publiée (q nul sur 48/48 heures, k nul une fois). Inexpliqué côté source ; jamais imputé ni corrigé.
-- **Le score historique de 2024 (0,887, 281 609 observations) n'a pas été reproduit** et est conservé strictement séparé de tous les résultats 2026.
+---
 
-## Architecture
+## 🎯 Présentation
 
-```
-raw exports (immutable, SHA-256 registered)
-  → reconciliation → SQLite staging (one row per source record, raw text + UTC hour)
-  → quality table (hourly counts, duplicates, missing values)
-  → arc/example selection (frozen cohorts; November can never enter the validation runner)
-  → model comparison on common support (persistence, weekly naive, HistGradientBoosting)
-collection pipeline (V51 code, standard library only):
-  suite.py → capture.py (frozen URLs, raw archiving, receipts, durable read-back witnesses)
-           → controle.py (SQLite integrity, projections, pre-publication visibility checks)
-```
+Comment exploiter les données de circulation d'une grande métropole pour anticiper les conditions de trafic ?
 
-## Reproduction
+Ce projet développe une chaîne complète de prévision horaire du taux d'occupation des axes routiers parisiens, depuis l'acquisition des données publiques jusqu'à l'évaluation des modèles prédictifs.
 
-1. **Code scientifique (RC6).** Installer CPython 3.13.5 ; créer un venv neuf ; installer hors ligne les dix dépendances verrouillées à partir de roues vérifiées (`requirements-lock` avec des entrées `--hash=sha256:`, voir la preuve V46) ; provisionner les quatre fichiers de preuves JSON privés V15 ; lancer `python -m unittest discover -s tests` → attendu : `Ran 186 tests … OK`.
-2. **Campagnes de collecte.** À partir d'une copie vérifiée de l'archive V51 (manifeste 42/42), lancer `python -B suite.py --check` (contrôle hors ligne ; empreinte d'instantané attendue `66eabe52…`), puis `python -B suite.py --collect` (effectue la collecte de la deuxième vague une fois le délai minimal de 24 h écoulé), puis `python -B controle.py --second` → code de sortie 0 attendu avec `conflicts: []`, `hours_unique: 144`, `null_q: 48`, `null_k: 1`.
-3. **Package de clôture.** L'archive reproductible V56 contient le code de campagne, les rapports V55 et V56, le rapport final (V6, français, PDF + DOCX), ce README, les journaux d'exécution V56, et un manifeste `SHA256SUMS` vérifié.
+Il combine trois dimensions complémentaires :
 
-## Chiffres clés
+- **Data Science** — modélisation prédictive, séries temporelles et évaluation comparative.
+- **Data Engineering** — acquisition automatisable, stockage SQL, contrôle qualité et ingestion incrémentale.
+- **Statistique appliquée** — validation chronologique, comparaison sur support commun et prévention des fuites temporelles.
 
-| Élément | Valeur |
+L'objectif est de construire une solution rigoureuse, interprétable et reproductible, adaptée aux contraintes des données urbaines réelles.
+
+---
+
+## 📊 Résultats
+
+### Performances prédictives
+
+| Indicateur | Valeur |
 |---|---|
-| Validation (sept.–oct. 2026) MAE HGB | 4,288 pp sur 51 342 observations communes |
-| Holdout (nov. 2026) MAE / RMSE HGB | 3,0539 / 5,8520 pp (n = 13 993) |
-| Tests RC6 | 186/186 (V46 et V56) |
-| Tests de campagne | 27/27 |
-| Réponses de campagne vague 2 contre vague 1 | 6/6 identiques à l'octet, 0 conflit |
-| Contrôles de visibilité | 24/24 |
-| Audit de disponibilité (V54) | 270/270 décisions ; persistance 98,89 % ; entrée hebdomadaire 35,56 % |
+| Exemples d'entraînement | 215 156 |
+| Observations communes de test | 13 993 |
+| Réduction de la RMSE* | 10,21 % |
+| Tests réussis | 213 |
 
-## Provenance
+\* Par rapport à la référence hebdomadaire.
 
-Tous les produits du travail sont versionnés (V32–V56) et conservés dans un dossier Drive privé ; le dépôt GitHub est privé. Rien dans ce projet n'a été publié. Le holdout de novembre a été acquis une fois (21 déc. 2026), évalué une fois, et n'a jamais été réexécuté ni réacquis.
+Les modèles sont évalués sur les données de novembre 2026, indépendamment de la période d'entraînement et de validation.
+
+| Modèle | MAE ↓ | RMSE ↓ |
+|---|---|---|
+| Persistance | 5,7837 | 10,2303 |
+| Référence hebdomadaire | 3,1244 | 6,5178 |
+| **HistGradientBoosting** | **3,0539** | **5,8520** |
+
+Erreurs exprimées en points de pourcentage du taux d'occupation. Support commun : 13 993 observations.
+
+### Amélioration par rapport à la référence hebdomadaire
+
+```
+MAE    ██                    2,25 %
+RMSE   ██████████           10,21 %
+```
+
+Le modèle HistGradientBoosting obtient les erreurs les plus faibles parmi les trois approches comparées, avec une amélioration particulièrement visible sur la RMSE, plus sensible aux grandes erreurs de prévision.
+
+Ces gains sont descriptifs ; leur significativité statistique n'est pas établie.
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TD
+    A["Paris Data — API Open Data"] --> B["Acquisition et ingestion incrémentale"]
+    B --> C["Validation et contrôle qualité"]
+    C --> D[("Stockage SQLite")]
+    D --> E["Préparation des séries temporelles"]
+    E --> F["Construction des variables"]
+    F --> G["Modèles de référence"]
+    F --> H["HistGradientBoosting"]
+    G --> I["Évaluation comparative"]
+    H --> I
+    I --> J["Indicateurs et visualisation"]
+```
+
+L'architecture sépare l'acquisition, la préparation des données, la modélisation et l'évaluation afin de faciliter la maintenance, les tests et la reproductibilité.
+
+### Technologies
+
+| Domaine | Technologies et méthodes |
+|---|---|
+| Programmation | Python |
+| Machine Learning | Scikit-learn, HistGradientBoosting |
+| Ingénierie des données | API REST, pipelines batch et incrémentaux |
+| Stockage | SQL, SQLite |
+| Statistique | Séries temporelles, MAE, RMSE |
+| Qualité logicielle | Tests automatisés, contrôle d'intégrité |
+| Gestion de versions | Git, GitHub |
+
+---
+
+## 🗺 Données
+
+Le projet exploite les comptages routiers permanents de la Ville de Paris, accessibles sur le portail Paris Data.
+
+Les données décrivent notamment :
+
+- le débit horaire des véhicules ;
+- le taux d'occupation de la chaussée ;
+- les tronçons routiers instrumentés ;
+- les horodatages et l'état du trafic.
+
+Variable cible : le taux d'occupation horaire, exprimé en pourcentage.
+
+Source : Comptages routiers permanents.
+Licence des données : ODbL.
+
+---
+
+## 🧠 Méthodologie
+
+### Validation chronologique
+
+La séparation temporelle des données reproduit les conditions d'une prévision fondée sur le passé, sans utiliser les observations futures pour sélectionner ou ajuster les modèles.
+
+```mermaid
+flowchart LR
+    A["Janvier – Août 2026<br/>Entraînement"] --> B["Septembre – Octobre 2026<br/>Validation"]
+    B --> C["Novembre 2026<br/>Test indépendant"]
+```
+
+| Période | Utilisation |
+|---|---|
+| Janvier – août 2026 | Entraînement |
+| Septembre – octobre 2026 | Sélection des modèles et des paramètres |
+| Novembre 2026 | Évaluation finale |
+
+### Construction des variables
+
+La modélisation exploite les dépendances temporelles et les caractéristiques du réseau routier :
+
+- observations retardées ;
+- périodicité hebdomadaire ;
+- variables calendaires ;
+- profils propres aux tronçons routiers.
+
+### Modèles comparés
+
+- **Persistance** — utilise la dernière observation disponible.
+- **Référence hebdomadaire** — exploite la valeur observée 168 heures auparavant.
+- **HistGradientBoosting** — apprend les relations non linéaires entre les variables temporelles et le taux d'occupation.
+
+La comparaison est réalisée sur un support commun afin de garantir que chaque modèle est évalué sur les mêmes observations.
+
+---
+
+## ⚙️ Data Engineering
+
+Au-delà de la performance prédictive, le projet intègre un pipeline de collecte incrémentale adapté à la publication quotidienne des données parisiennes.
+
+| Fonctionnalité | Qualification |
+|---|---|
+| Acquisition réelle via API | Validée |
+| Collecte paramétrable | Validée |
+| Stockage transactionnel SQLite | Validé |
+| Réingestion sans doublon | Validée |
+| Reprise après interruption | Validée |
+| Contrôle de disponibilité temporelle | Validé |
+
+Le pilote opérationnel a été testé sur trois tronçons et trois journées distinctes, représentant 216 observations horaires uniques.
+
+Les données manquantes sont identifiées explicitement, sans imputation arbitraire.
+
+---
+
+## 📂 Structure du dépôt
+
+```
+fitec-traffic-forecasting/
+│
+├── src/                    # Traitement et modélisation
+├── collecte/               # Pipeline d'acquisition incrémentale
+├── sql/                    # Requêtes et traitements SQL
+├── tests/                  # Tests automatisés
+├── tools/                  # Utilitaires techniques
+├── rapports/               # Documentation des résultats
+│
+├── README.md               # Présentation du projet
+├── README_RC6.md           # Documentation technique
+└── README_FITEC_V56.md     # Documentation en anglais
+```
+
+---
+
+## 🚀 Reproductibilité
+
+### 1. Récupérer le projet
+
+```bash
+git clone https://github.com/aymen-hammami-phd/fitec-traffic-forecasting.git
+cd fitec-traffic-forecasting
+```
+
+### 2. Créer un environnement Python
+
+Python 3.13.5 est recommandé pour reproduire l'environnement scientifique de référence.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+```
+
+Consulter la documentation technique pour l'installation des dépendances verrouillées et la préparation des fichiers nécessaires.
+
+### 3. Exécuter les tests scientifiques
+
+Une fois les dépendances et les fichiers de référence disponibles :
+
+```bash
+python -m unittest discover -s tests
+```
+
+Résultat de référence : 186 tests réussis.
+
+### 4. Explorer le pipeline de collecte
+
+```bash
+cd collecte
+python collecte_v57.py --help
+```
+
+La documentation du pipeline présente les paramètres d'acquisition et les contrôles associés.
+
+Le pipeline paramétré a été qualifié sur les données de décembre 2026. La reproduction intégrale des expériences historiques nécessite les données et fichiers de référence correspondants, qui ne sont pas distribués dans ce dépôt public.
+
+---
+
+## 🧪 Qualité et fiabilité
+
+La validation technique comprend :
+
+- 186 tests sur la chaîne scientifique ;
+- 27 tests sur le pipeline de collecte ;
+- des contrôles d'intégrité des données ;
+- des vérifications d'idempotence ;
+- des contrôles de disponibilité temporelle ;
+- des essais de reprise après interruption.
+
+L'ensemble représente 213 tests automatisés réussis dans les environnements de référence.
+
+---
+
+## 🔭 Limites et perspectives
+
+La collecte est adaptée à une publication quotidienne différée, et non à un streaming continu en temps réel.
+
+Les performances prédictives concernent le support effectivement observé en novembre 2026. La reproduction indépendante complète des prévisions, l'évaluation de leur significativité et la généralisation à d'autres périodes constituent des perspectives d'approfondissement.
+
+Avant un déploiement opérationnel, une politique de fraîcheur des données et des alertes de disponibilité devront être intégrées.
+
+---
+
+## 👨‍💻 Auteur
+
+**Aymen Hammami**
+
+Docteur en mathématiques | Data Scientist
+
+Domaines d'expertise :
+
+- Machine Learning et intelligence artificielle ;
+- statistique mathématique et appliquée ;
+- modélisation des séries temporelles ;
+- Data Engineering et reproductibilité scientifique.
+
+Site professionnel · GitHub
+
+> Des données réelles aux modèles prédictifs : une approche où la qualité des données, la rigueur statistique et la fiabilité logicielle sont au cœur de la performance.
