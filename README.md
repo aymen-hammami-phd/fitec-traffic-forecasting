@@ -15,11 +15,13 @@ Présentation · Résultats · Architecture · Reproductibilité
 
 ## Paris Traffic Intelligence · Démo interactive
 
+### [Ouvrir l’application en ligne ↗](https://aymen-hammami-phd.github.io/fitec-traffic-forecasting/)
+
 **À quelle heure le quai du Louvre était-il le moins occupé ?** Choisissez votre heure de passage et deux créneaux voisins. Comparez les mesures des lundis 21 et 28 décembre 2026, puis explorez chaque journée séparément.
 
-[**Télécharger la démo (.zip)**](https://github.com/aymen-hammami-phd/fitec-traffic-forecasting/raw/refs/heads/main/docs/Paris-Traffic-Intelligence.zip) · [Voir le code HTML](docs/index.html)
+L’application s’ouvre directement dans le navigateur, sans installation. Elle présente des observations historiques de Paris Data, sans prévision en direct.
 
-Décompressez l’archive, puis ouvrez `index.html` dans un navigateur. La démo fonctionne hors ligne, sans installation. Elle présente des observations historiques de Paris Data, sans prévision en direct.
+[Version hors ligne (.zip)](https://github.com/aymen-hammami-phd/fitec-traffic-forecasting/raw/refs/heads/main/docs/Paris-Traffic-Intelligence.zip) · [Code source de la démo](docs/index.html)
 
 <details>
 <summary>Aperçu des mesures de 16 h à 19 h</summary>
