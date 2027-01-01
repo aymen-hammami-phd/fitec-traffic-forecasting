@@ -17,9 +17,9 @@ Présentation · Résultats · Architecture · Reproductibilité
 
 **À quelle heure le quai du Louvre était-il le moins occupé ?** Choisissez votre heure de passage et deux créneaux voisins. Comparez les mesures des lundis 21 et 28 décembre 2026, puis explorez chaque journée séparément.
 
-[**Télécharger la démo HTML**](https://github.com/aymen-hammami-phd/fitec-traffic-forecasting/raw/refs/heads/main/docs/index.html?download=1) · [Voir le fichier sur GitHub](docs/index.html)
+[**Télécharger la démo (.zip)**](https://github.com/aymen-hammami-phd/fitec-traffic-forecasting/raw/refs/heads/main/docs/Paris-Traffic-Intelligence.zip) · [Voir le code HTML](docs/index.html)
 
-Ouvrez `index.html` dans un navigateur. La démo fonctionne hors ligne, sans installation. Elle présente des observations historiques de Paris Data, sans prévision en direct.
+Décompressez l’archive, puis ouvrez `index.html` dans un navigateur. La démo fonctionne hors ligne, sans installation. Elle présente des observations historiques de Paris Data, sans prévision en direct.
 
 <details>
 <summary>Aperçu des mesures de 16 h à 19 h</summary>
