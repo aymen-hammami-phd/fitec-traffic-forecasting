@@ -1,0 +1,52 @@
+{
+  "cutoff": "2026-12-28T14:09:21.792944+00:00",
+  "policy": "durable read AND D+2 Paris AND open valid occupancy, conflicts removed",
+  "kind": "features only / no score",
+  "arcs": [
+    {
+      "arc": "1",
+      "usable": 47,
+      "last_event": "2026-12-22T23:00:00+00:00",
+      "age_hours": 135.15605359555556,
+      "persistence_input": 6.81945,
+      "weekly_feature_hour": "2026-12-21T15:00:00+00:00",
+      "weekly_input": 9.88222,
+      "previous_aligned_origin": "2026-12-28T14:00:00+00:00",
+      "available_at_previous_origin": 0,
+      "previous_origin_features": {
+        "persistence": null,
+        "weekly_168h": null
+      }
+    },
+    {
+      "arc": "4636",
+      "usable": 48,
+      "last_event": "2026-12-22T23:00:00+00:00",
+      "age_hours": 135.15605359555556,
+      "persistence_input": 0.39778,
+      "weekly_feature_hour": "2026-12-21T15:00:00+00:00",
+      "weekly_input": 0.83667,
+      "previous_aligned_origin": "2026-12-28T14:00:00+00:00",
+      "available_at_previous_origin": 0,
+      "previous_origin_features": {
+        "persistence": null,
+        "weekly_168h": null
+      }
+    },
+    {
+      "arc": "4640",
+      "usable": 48,
+      "last_event": "2026-12-22T23:00:00+00:00",
+      "age_hours": 135.15605359555556,
+      "persistence_input": 0.55667,
+      "weekly_feature_hour": "2026-12-21T15:00:00+00:00",
+      "weekly_input": 2.79611,
+      "previous_aligned_origin": "2026-12-28T14:00:00+00:00",
+      "available_at_previous_origin": 0,
+      "previous_origin_features": {
+        "persistence": null,
+        "weekly_168h": null
+      }
+    }
+  ]
+}
